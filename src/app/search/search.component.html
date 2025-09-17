@@ -1,0 +1,195 @@
+<div class="wrapper">
+  <mat-card class="search-card">
+    <mat-card-header>
+      <mat-card-title>Search Movies</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="searchForm">
+        <div class="search-input-row">
+          <mat-form-field class="search-input">
+            <mat-label>Movie Title</mat-label>
+            <input matInput formControlName="title" placeholder="Enter movie title">
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>Genre</mat-label>
+            <mat-select formControlName="genre">
+              <mat-option value="">All Genres</mat-option>
+              <mat-option *ngFor="let genre of availableGenres" [value]="genre">{{genre}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>Actor</mat-label>
+            <input matInput formControlName="actor" placeholder="Enter actor name">
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>From Date</mat-label>
+            <input matInput [matDatepicker]="fromDatePicker" formControlName="fromDate" placeholder="Choose a date">
+            <mat-datepicker-toggle matIconSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #fromDatePicker></mat-datepicker>
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>To Date</mat-label>
+            <input matInput [matDatepicker]="toDatePicker" formControlName="toDate" placeholder="Choose a date">
+            <mat-datepicker-toggle matIconSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #toDatePicker></mat-datepicker>
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>Min Price (RSD)</mat-label>
+            <input matInput type="number" formControlName="minPrice" placeholder="Enter min price" min="0">
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>Max Price (RSD)</mat-label>
+            <input matInput type="number" formControlName="maxPrice" placeholder="Enter max price" min="0">
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>Min Rating</mat-label>
+            <mat-select formControlName="minRating">
+              <mat-option value="">Any Rating</mat-option>
+              <mat-option value="1">1 Star & Up</mat-option>
+              <mat-option value="2">2 Stars & Up</mat-option>
+              <mat-option value="3">3 Stars & Up</mat-option>
+              <mat-option value="4">4 Stars & Up</mat-option>
+              <mat-option value="5">5 Stars Only</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <mat-form-field class="search-input">
+            <mat-label>Max Rating</mat-label>
+            <mat-select formControlName="maxRating">
+              <mat-option value="">Any Rating</mat-option>
+              <mat-option value="1">Up to 1 Star</mat-option>
+              <mat-option value="2">Up to 2 Stars</mat-option>
+              <mat-option value="3">Up to 3 Stars</mat-option>
+              <mat-option value="4">Up to 4 Stars</mat-option>
+              <mat-option value="5">Up to 5 Stars</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <div class="search-input button-container">
+            <button mat-raised-button color="primary" (click)="clearSearch()">Clear Filters</button>
+          </div>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="filteredDataSource && filteredDataSource.length > 0">
+    <table mat-table [dataSource]="filteredDataSource" class="mat-elevation-z8">
+
+  <ng-container matColumnDef="movieId">
+    <th mat-header-cell *matHeaderCellDef> No. </th>
+    <td mat-cell *matCellDef="let element"> {{element.movieId}} </td>
+  </ng-container>
+
+  <ng-container matColumnDef="originalTitle">
+    <th mat-header-cell *matHeaderCellDef> Title </th>
+    <td mat-cell *matCellDef="let element"> {{element.originalTitle}} </td>
+  </ng-container>
+
+  <ng-container matColumnDef="genre">
+    <th mat-header-cell *matHeaderCellDef> Genre </th>
+    <td mat-cell *matCellDef="let element">
+      <span *ngFor="let mg of element.movieGenres; let last = last">
+  {{ mg.genre.name }}{{ last ? '' : ', '}}
+</span>
+</td>
+  </ng-container>
+
+  <ng-container matColumnDef="runTime">
+    <th mat-header-cell *matHeaderCellDef> Run time </th>
+    <td mat-cell *matCellDef="let element"> {{element.runTime}} </td>
+  </ng-container>
+
+    <ng-container matColumnDef="actors">
+    <th mat-header-cell *matHeaderCellDef> Actors </th>
+    <td mat-cell *matCellDef="let element">
+      <span *ngFor="let ma of element.movieActors; let last = last"> {{ma.actor.name}}{{last ? '' : ', ' }} </span>
+    </td>
+  </ng-container>
+
+    <ng-container matColumnDef="director">
+    <th mat-header-cell *matHeaderCellDef> Director </th>
+    <td mat-cell *matCellDef="let element"> {{element.director?.name}} </td>
+  </ng-container>
+
+    <ng-container matColumnDef="startedAt">
+    <th mat-header-cell *matHeaderCellDef> Air Date </th>
+    <td mat-cell *matCellDef="let element"> {{ element.startDate | date:'dd.MM.yyyy'}}</td>
+  </ng-container>
+
+    <ng-container matColumnDef="projectionDate">
+    <th mat-header-cell *matHeaderCellDef> Projection Date </th>
+    <td mat-cell *matCellDef="let element"> {{element.projectionDate}} </td>
+  </ng-container>
+
+    <ng-container matColumnDef="projectionTime">
+    <th mat-header-cell *matHeaderCellDef> Projection Time </th>
+    <td mat-cell *matCellDef="let element"> {{element.projectionTime}} </td>
+  </ng-container>
+
+    <ng-container matColumnDef="ticketPrice">
+    <th mat-header-cell *matHeaderCellDef> Ticket Price </th>
+    <td mat-cell *matCellDef="let element"> {{element.ticketPrice ? (element.ticketPrice + ' RSD') : ''}} </td>
+  </ng-container> 
+
+    <ng-container matColumnDef="rating">
+    <th mat-header-cell *matHeaderCellDef> Rating </th>
+    <td mat-cell *matCellDef="let element">
+      <app-star-rating 
+        *ngIf="element.averageRating"
+        [rating]="element.averageRating" 
+        [readonly]="true" 
+        size="small"
+        [showText]="true">
+      </app-star-rating>
+      <span *ngIf="!element.averageRating">Not rated</span>
+    </td>
+  </ng-container>
+
+    <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef> Actions </th>
+    <td mat-cell *matCellDef="let element">
+    <button mat-button color="primary" [routerLink]="['/details', element.movieId]"><i class="fa-solid fa-info-circle"></i>Details</button>
+    <button mat-button color="accent" [routerLink]="['/details', element.movieId, 'order']"><i class="fa-solid fa-ticket"></i>Reservation</button>
+    </td>
+  </ng-container>
+ 
+
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
+  </div>
+
+  <div *ngIf="(!filteredDataSource || filteredDataSource.length === 0) && dataSource && dataSource.length > 0" class="no-results">
+    <mat-card>
+      <mat-card-content>
+        <p>No movies found matching your search criteria.</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    <mat-card>
+      <mat-card-content>
+        <p>Loading movies...</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div *ngIf="hasError" class="error">
+    <mat-card>
+      <mat-card-content>
+        <p>{{ errorMessage }}</p>
+        <button mat-raised-button color="primary" (click)="loadMoviesData()">Retry</button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="star-rating-container">
+  <div class="stars" 
+       [class.readonly]="readonly"
+       (mouseleave)="onStarsLeave()">
+    <span *ngFor="let star of stars" 
+          [class]="getStarClass(star)"
+          [@starGlow]="getStarState(star)"
+          [@starPulse]="animatingStars.has(star)"
+          (click)="onStarClick(star)"
+          (mouseenter)="onStarHover(star)">
+      <i class="fa-solid fa-star"></i>
+    </span>
+  </div>
+  <span *ngIf="showText" class="rating-text">{{ getRatingText() }}</span>
+</div>
